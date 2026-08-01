@@ -328,7 +328,7 @@ function drawCup(stage){
     chunks.appendChild(d);
   });
 }
-const paint=()=>document.querySelectorAll('.cup-stage').forEach(drawCup);
+const paint=()=>document.querySelectorAll('#heroCup, #miniCup').forEach(drawCup);
 
 /* ---------- chips ---------- */
 function chipEl(item,opts={}){
@@ -396,13 +396,19 @@ function build(){
     b.onclick=()=>{
       state.base=s.base; state.syrups={...s.syrups}; state.fresh=[...s.fresh]; state.top=s.top; state.sig=s.k;
       touch(); toast(`已选：${s.zh}`);
+      document.querySelectorAll('.sig').forEach(x=>{ if(x!==b) clearSig(x); });
+      drawSig(b,s);
       document.getElementById('builder').scrollIntoView({behavior:'smooth',block:'start'});
     };
     sl.appendChild(b);
-    drawSig(b,s);
   });
 }
+function clearSig(el){
+  el.querySelectorAll('.layer').forEach(n=>n.remove());
+  el.querySelector('.chunks').innerHTML='';
+}
 function drawSig(el,s){
+  clearSig(el);
   const cup=el.querySelector('.cup'), chunks=el.querySelector('.chunks');
   const sk=Object.keys(s.syrups), pumps=sk.reduce((n,k)=>n+s.syrups[k],0);
   const sh=pumps?6+pumps*3:0, th=s.top?22:0, bh=88-sh-th;
@@ -503,6 +509,7 @@ document.getElementById('tClose').onclick=closeTicket;
 document.getElementById('veil').onclick=e=>{if(e.target.id==='veil')closeTicket();};
 document.getElementById('tReset').onclick=()=>{
   state.base=null;state.syrups={};state.fresh=[];state.top=null;
+  document.querySelectorAll('.sig').forEach(clearSig);
   touch();closeTicket();window.scrollTo({top:0,behavior:'smooth'});
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTicket();});
