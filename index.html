@@ -214,7 +214,7 @@ section{margin-top:38px}
 
     <div class="step">
       <div class="step-head"><span class="step-no">2</span><span class="step-title">风味糖浆 <span class="chip-en">Syrups</span></span></div>
-      <div class="step-meta" id="syrupMeta">建议共 2–3 泵</div>
+      <div class="step-meta" id="syrupMeta">糖浆建议共 2–3 泵，菠萝汁不计入</div>
       <div class="chips" id="syrupChips"></div>
     </div>
 
@@ -270,7 +270,8 @@ const BASES=[
 const SYRUPS=[
   {k:'vanilla',zh:'香草',en:'Vanilla',note:'百搭提香',c:'#EBD3A6'},
   {k:'coconut',zh:'椰子',en:'Coconut',note:'热带风情',c:'#F6EBD9'},
-  {k:'pineapple',zh:'菠萝',en:'Pineapple',note:'酸甜果味',c:'#FFC542'}
+  {k:'pineapple',zh:'菠萝',en:'Pineapple',note:'酸甜果味',c:'#FFC542'},
+  {k:'pjuice',zh:'菠萝汁',en:'Pineapple Juice',note:'代替菠萝糖浆，甜度低一点',c:'#FFDC93',unit:'份',free:true,pill:'LOW SUGAR'}
 ];
 const FRESH=[
   {k:'lime',zh:'冻青柠',en:'Frozen Lime',note:'提供明亮酸度',c:'#A8D84A'},
@@ -290,7 +291,10 @@ const SIGS=[
   {k:'cloud',zh:'黄金云朵',en:'Golden Cloud',base:'dew',syrups:{vanilla:2},fresh:['chunks'],top:'foam'},
   {k:'cocopepsi',zh:'醇厚椰椰百事',en:'Coco-Pepsi',base:'pepsi',syrups:{coconut:1,vanilla:1},fresh:[],top:'coco'}
 ];
-const MAX_PUMPS=3, MAX_FRESH=2;
+const MAX_PUMPS=3, MAX_FRESH=2, MAX_JUICE=2;
+const isFree=k=>!!(find(SYRUPS,k)||{}).free;
+const unitOf=k=>(find(SYRUPS,k)||{}).unit||'泵';
+const pumpTotal=()=>Object.keys(state.syrups).filter(k=>!isFree(k)).reduce((n,k)=>n+state.syrups[k],0);
 const find=(a,k)=>a.find(x=>x.k===k);
 const state={base:null,syrups:{},fresh:[],top:null,sig:null};
 
@@ -341,7 +345,7 @@ function chipEl(item,opts={}){
     const p=document.createElement('span');
     p.className='pumps';
     p.innerHTML=`<button class="pump-btn" data-a="-" aria-label="减少${item.zh}糖浆">−</button>
-      <span class="pump-n" data-n>0 泵</span>
+      <span class="pump-n" data-n>0 ${item.unit||'泵'}</span>
       <button class="pump-btn" data-a="+" aria-label="增加${item.zh}糖浆">+</button>`;
     b.appendChild(p);
   }
@@ -358,8 +362,10 @@ function build(){
       const btn=e.target.closest('.pump-btn');
       const dir=btn?(btn.dataset.a==='+'?1:-1):1;
       const cur=state.syrups[x.k]||0;
-      const total=Object.values(state.syrups).reduce((a,b)=>a+b,0);
-      if(dir>0&&total>=MAX_PUMPS){toast(`最多 ${MAX_PUMPS} 泵，够甜啦`);return;}
+      if(dir>0){
+        if(x.free && cur>=MAX_JUICE){toast(`菠萝汁最多 ${MAX_JUICE} 份`);return;}
+        if(!x.free && pumpTotal()>=MAX_PUMPS){toast(`糖浆最多 ${MAX_PUMPS} 泵，够甜啦`);return;}
+      }
       state.syrups[x.k]=Math.max(0,cur+dir);
       touch();
     };
@@ -442,16 +448,20 @@ function matchSig(){
 }
 function render(){
   document.querySelectorAll('#baseChips .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===state.base)));
-  const total=Object.values(state.syrups).reduce((a,b)=>a+b,0);
+  const total=pumpTotal();
   document.querySelectorAll('#syrupChips .chip').forEach(c=>{
-    const n=state.syrups[c.dataset.k]||0;
+    const k=c.dataset.k, n=state.syrups[k]||0, free=isFree(k);
     c.setAttribute('aria-pressed',String(n>0));
-    c.querySelector('[data-n]').textContent=n+' 泵';
+    c.querySelector('[data-n]').textContent=n+' '+unitOf(k);
     c.querySelector('[data-a="-"]').disabled=n===0;
-    c.querySelector('[data-a="+"]').disabled=total>=MAX_PUMPS;
+    c.querySelector('[data-a="+"]').disabled=free?(n>=MAX_JUICE):(total>=MAX_PUMPS);
   });
   const sm=document.getElementById('syrupMeta');
-  sm.textContent=total?`已加 ${total} 泵${total>MAX_PUMPS?'':(total<2?'（建议 2–3 泵）':'')}`:'建议共 2–3 泵';
+  const juice=state.syrups.pjuice||0;
+  const bits=[];
+  if(total) bits.push(`糖浆 ${total} 泵`);
+  if(juice) bits.push(`菠萝汁 ${juice} 份`);
+  sm.textContent=bits.length?`已加 ${bits.join(' + ')}${(total&&total<2)?'（糖浆建议 2–3 泵）':''}`:'糖浆建议共 2–3 泵，菠萝汁不计入';
   document.querySelectorAll('#freshChips .chip').forEach(c=>{
     const on=state.fresh.includes(c.dataset.k);
     c.setAttribute('aria-pressed',String(on));
@@ -472,7 +482,7 @@ function render(){
 function summary(){
   const p=[];
   if(state.base) p.push(find(BASES,state.base).zh);
-  Object.keys(state.syrups).filter(k=>state.syrups[k]>0).forEach(k=>p.push(find(SYRUPS,k).zh+state.syrups[k]+'泵'));
+  Object.keys(state.syrups).filter(k=>state.syrups[k]>0).forEach(k=>p.push(find(SYRUPS,k).zh+state.syrups[k]+unitOf(k)));
   state.fresh.forEach(k=>p.push(find(FRESH,k).zh));
   if(state.top) p.push(find(TOPS,state.top).zh);
   return p.join(' · ');
@@ -486,8 +496,10 @@ function openTicket(){
   const ol=document.getElementById('tSteps'); ol.innerHTML='';
   const nm=x=>`${x.zh} (${x.en})`;
   const steps=['杯子加满冰块'];
-  const sk=Object.keys(state.syrups).filter(k=>state.syrups[k]>0);
+  const sk=Object.keys(state.syrups).filter(k=>state.syrups[k]>0&&!isFree(k));
+  const jk=Object.keys(state.syrups).filter(k=>state.syrups[k]>0&&isFree(k));
   if(sk.length) steps.push('杯底先下糖浆：'+sk.map(k=>nm(find(SYRUPS,k))+' '+state.syrups[k]+' 泵').join('、'));
+  if(jk.length) steps.push('倒入 '+jk.map(k=>nm(find(SYRUPS,k))+' '+state.syrups[k]+' 份').join('、')+'（约 30ml 一份）');
   steps.push('倒入 '+nm(find(BASES,state.base))+' 一罐，沿杯壁慢倒');
   if(state.fresh.length) steps.push('放入 '+state.fresh.map(k=>nm(find(FRESH,k))).join('、'));
   if(state.top) steps.push('最上层缓缓倒入 '+nm(find(TOPS,state.top))+'，不要搅');
