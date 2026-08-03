@@ -2,6 +2,16 @@
 
 一个点单 + 做法卡片 + 吧台看板的小站点。
 
+**线上地址**
+
+| | |
+| --- | --- |
+| 点单页 | <https://dirty-soda-menu.pages.dev/> |
+| 吧台看板 | <https://dirty-soda-menu.pages.dev/board.html> |
+| 夏日版直达 | <https://dirty-soda-menu.pages.dev/?menu=summer> |
+
+托管在 Cloudflare Pages，推到 GitHub `main` 分支就会自动重新部署。
+
 ## 文件结构
 
 ```
@@ -33,9 +43,10 @@ functions/api/
 ```
 
 3. 想让哪套默认打开，就把 `"default"` 改成对应 id。
+4. 推到 GitHub，Cloudflare 自动部署，一两分钟后生效。
 
-旧菜单不用删 —— 留在数组里，顶部切换器随时能切回去。也可以直接发链接：
-`https://你的域名/?menu=christmas`
+旧菜单不用删 —— 留在数组里，顶部切换器随时能切回去。也可以直接发链接给不同场合：
+<https://dirty-soda-menu.pages.dev/?menu=christmas>
 
 ### 菜单 JSON 字段说明
 
@@ -56,45 +67,46 @@ functions/api/
 
 ---
 
-## Cloudflare 部署（一次性设置）
+## Cloudflare 设置
 
-### 1. 建 Pages 项目
+站点已经部署好了。但订单功能是这次新加的，需要在 Cloudflare 后台补两个绑定，**否则看板和下单会报错**。
 
-Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → 连接 GitHub 仓库 `kamichoy/dirty-soda-menu`。
+打开 Cloudflare Dashboard → **Workers & Pages** → **dirty-soda-menu**。
 
-- Framework preset：**None**
-- Build command：**留空**
-- Build output directory：**`/`**
+### 1. 建 KV 存订单
 
-`functions/` 目录会被自动识别成 Pages Functions，不需要额外配置。
+左侧 **Storage & Databases → KV → Create namespace**，名字随便填（例如 `dirty-soda-orders`）。
 
-### 2. 建 KV 存订单
+回到 `dirty-soda-menu` 项目 → **Settings → Bindings → Add → KV namespace**：
 
-**Storage & Databases → KV → Create namespace**，名字随便（例如 `dirty-soda-orders`）。
-
-回到 Pages 项目 → **Settings → Bindings → Add → KV namespace**：
-
-- Variable name：**`ORDERS`**（必须叫这个）
+- Variable name：**`ORDERS`**（必须叫这个，代码里写死的）
 - KV namespace：选刚建的那个
 - Production 和 Preview 两个环境都加一遍
 
-### 3. 设看板密码
+### 2. 设看板密码
 
-**Settings → Variables and Secrets → Add → Secret**：
+**Settings → Variables and Secrets → Add → 类型选 Secret**：
 
 - Name：**`BOARD_KEY`**
 - Value：你自己定的密码
 
 同样 Production / Preview 都设。
 
-### 4. 重新部署
+### 3. 重新部署
 
-改完绑定要 **Deployments → 最新一条 → Retry deployment** 才生效。
+绑定不会对已有部署生效，要去 **Deployments → 最新一条 → 右侧 ⋯ → Retry deployment**。
 
-完成后：
+弄完打开 <https://dirty-soda-menu.pages.dev/board.html>，输入 `BOARD_KEY` 就能看到订单了（浏览器会记住，不用每次输）。
 
-- 点单页 `https://你的域名/`
-- 看板 `https://你的域名/board.html`（输入 `BOARD_KEY`，浏览器记住，不用每次输）
+### 检查有没有配好
+
+浏览器打开 <https://dirty-soda-menu.pages.dev/api/orders>：
+
+- 看到 `{"error":"密码不对"}` → **配好了**（没带密码被挡住是对的）
+- 看到 `{"error":"KV 未绑定（ORDERS）"}` → KV 那步没成，或者没 Retry deployment
+- 404 → `functions/` 还没推上去
+
+> Pages 项目如果当初设了 Build output directory，确认它是 `/`（根目录）。设成别的目录会导致 `functions/` 不被识别。
 
 ---
 
@@ -127,8 +139,10 @@ python3 -m http.server 8080
 # 打开 http://localhost:8080
 ```
 
-本地没有 Cloudflare Functions，所以「下单」会报错，属正常。要连后端一起测：
+这样只能测点单和分享，「下单」会报错 —— 因为本地没跑 Functions，属正常。想连后端一起测：
 
 ```bash
 npx wrangler pages dev . --kv ORDERS --binding BOARD_KEY=test123
 ```
+
+然后开 <http://localhost:8788> 和 <http://localhost:8788/board.html>（密码 `test123`）。这套用的是本地临时 KV，跟线上订单互不影响。
