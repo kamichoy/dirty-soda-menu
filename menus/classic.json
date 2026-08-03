@@ -1,0 +1,71 @@
+{
+  "id": "classic",
+  "name": "经典版",
+  "nameEn": "Classic",
+
+  "hero": {
+    "title": "DIRTY",
+    "titleAccent": "SODA",
+    "note": "气泡 + 糖浆 + 冻果 + 奶盖，四层叠出来一杯。"
+  },
+
+  "rules": {
+    "maxPumps": 3,
+    "maxFresh": 3,
+    "maxJuice": 2
+  },
+
+  "sections": {
+    "signatures": {
+      "title": "招牌特调",
+      "tag": "SIGNATURE",
+      "lede": "不知道怎么选？点一杯经典搭配，选完还能往下微调。"
+    },
+    "builder": {
+      "title": "自己搭一杯",
+      "tag": "BUILD YOUR OWN",
+      "lede": "按顺序从杯底往上加，冰记得加满。"
+    }
+  },
+
+  "steps": {
+    "base":   { "no": 1, "title": "气泡底",   "titleEn": "Base",        "meta": "1 罐" },
+    "syrups": { "no": 2, "title": "风味糖浆", "titleEn": "Syrups",      "meta": "糖浆建议共 2–3 泵，菠萝汁不计入" },
+    "fresh":  { "no": 3, "title": "鲜度与层次", "titleEn": "Freshness", "meta": "选 1–3 种" },
+    "top":    { "no": 4, "title": "封顶奶底", "titleEn": "Top It Off",  "meta": "选 1 种，最后倒在最上层" }
+  },
+
+  "bases": [
+    { "k": "sprite", "zh": "雪碧",     "en": "Sprite",        "note": "清爽透亮，适合搭配果香", "c": "#DCF0D8" },
+    { "k": "pepsi",  "zh": "百事可乐", "en": "Pepsi",         "note": "经典焦糖，适合搭配奶香", "c": "#4A2A1C" },
+    { "k": "dew",    "zh": "激浪",     "en": "Mountain Dew",  "note": "柑橘风味，高甜能量",     "c": "#CBE566" }
+  ],
+
+  "syrups": [
+    { "k": "vanilla",   "zh": "香草",   "en": "Vanilla",          "note": "百搭提香",   "c": "#EBD3A6" },
+    { "k": "coconut",   "zh": "椰子",   "en": "Coconut",          "note": "热带风情",   "c": "#F6EBD9" },
+    { "k": "pineapple", "zh": "菠萝",   "en": "Pineapple",        "note": "酸甜果味",   "c": "#FFC542" },
+    { "k": "pjuice",    "zh": "菠萝汁", "en": "Pineapple Juice",  "note": "代替菠萝糖浆，甜度低一点", "c": "#FFDC93", "unit": "份", "free": true, "pill": "LOW SUGAR" }
+  ],
+
+  "fresh": [
+    { "k": "lime",   "zh": "冻青柠",     "en": "Frozen Lime",      "note": "提供明亮酸度",         "c": "#A8D84A" },
+    { "k": "lemon",  "zh": "冻柠檬片",   "en": "Frozen Lemon",     "note": "柔和清香，绝配百事可乐", "c": "#F6DC5C" },
+    { "k": "chunks", "zh": "菠萝果肉",   "en": "Pineapple Chunks", "note": "增加咀嚼感",           "c": "#FFC14D" },
+    { "k": "pcw",    "zh": "椰子水",     "en": "Coconut Water",    "note": "天然清甜，强推搭配雪碧", "c": "#EFE7CF" }
+  ],
+
+  "tops": [
+    { "k": "coco", "zh": "椰奶",       "en": "Coconut Milk",              "note": "浓郁醇厚",       "c": "#FFFBF4", "pill": "LACTOSE-FREE" },
+    { "k": "mate", "zh": "香草奶精",   "en": "Vanilla Coffee Mate",       "note": "经典顺滑",       "c": "#F7ECDA" },
+    { "k": "foam", "zh": "白巧冷奶泡", "en": "White Chocolate Cold Foam", "note": "绵密甜品级口感", "c": "#F3E3CF" }
+  ],
+
+  "signatures": [
+    { "k": "island",     "zh": "海岛雪碧",     "en": "The Island Sprite",   "base": "sprite", "syrups": { "vanilla": 2 },                "fresh": ["chunks", "pcw", "lime"], "top": null },
+    { "k": "twist",      "zh": "香草柠檬百事", "en": "Vanilla Lemon Twist", "base": "pepsi",  "syrups": { "vanilla": 2 },                "fresh": ["lemon"],                 "top": "coco" },
+    { "k": "colada",     "zh": "椰林激浪",     "en": "Dew Colada",          "base": "dew",    "syrups": { "pineapple": 1, "coconut": 1 }, "fresh": [],                       "top": "coco" },
+    { "k": "cloud",      "zh": "黄金云朵",     "en": "Golden Cloud",        "base": "dew",    "syrups": { "vanilla": 2 },                "fresh": ["chunks"],                "top": "foam" },
+    { "k": "cocopepsi",  "zh": "醇厚椰椰百事", "en": "Coco-Pepsi",          "base": "pepsi",  "syrups": { "coconut": 1, "vanilla": 1 },  "fresh": [],                       "top": "coco" }
+  ]
+}

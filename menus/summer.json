@@ -1,0 +1,69 @@
+{
+  "id": "summer",
+  "name": "夏日限定",
+  "nameEn": "Summer Edition",
+
+  "hero": {
+    "title": "SUMMER",
+    "titleAccent": "SODA",
+    "note": "更多果肉、更少糖浆，热天专用的一杯。"
+  },
+
+  "rules": {
+    "maxPumps": 2,
+    "maxFresh": 3,
+    "maxJuice": 2
+  },
+
+  "sections": {
+    "signatures": {
+      "title": "夏日招牌",
+      "tag": "SUMMER PICKS",
+      "lede": "怕热就先点这几杯，选完还能往下微调。"
+    },
+    "builder": {
+      "title": "自己搭一杯",
+      "tag": "BUILD YOUR OWN",
+      "lede": "冰要满、果要多，奶盖可加可不加。"
+    }
+  },
+
+  "steps": {
+    "base":   { "no": 1, "title": "气泡底",   "titleEn": "Base",       "meta": "1 罐，冰镇过更好" },
+    "syrups": { "no": 2, "title": "风味糖浆", "titleEn": "Syrups",     "meta": "夏日版建议 1–2 泵，果汁不计入" },
+    "fresh":  { "no": 3, "title": "鲜度与层次", "titleEn": "Freshness","meta": "选 1–3 种" },
+    "top":    { "no": 4, "title": "封顶奶底", "titleEn": "Top It Off", "meta": "可以不加，加就选 1 种" }
+  },
+
+  "bases": [
+    { "k": "sprite",  "zh": "雪碧",     "en": "Sprite",        "note": "清爽透亮，夏日万能底", "c": "#DCF0D8" },
+    { "k": "dew",     "zh": "激浪",     "en": "Mountain Dew",  "note": "柑橘风味，高甜能量",   "c": "#CBE566" },
+    { "k": "sparkle", "zh": "无糖气泡水", "en": "Sparkling Water", "note": "零糖零卡，果味最纯", "c": "#E8F4F8" }
+  ],
+
+  "syrups": [
+    { "k": "peach",   "zh": "水蜜桃", "en": "Peach",           "note": "夏日限定，香气足",       "c": "#FFC9B0" },
+    { "k": "coconut", "zh": "椰子",   "en": "Coconut",         "note": "热带风情",               "c": "#F6EBD9" },
+    { "k": "lychee",  "zh": "荔枝",   "en": "Lychee",          "note": "清甜花香",               "c": "#F7D9E3" },
+    { "k": "pjuice",  "zh": "菠萝汁", "en": "Pineapple Juice", "note": "代替糖浆，甜度低一点",   "c": "#FFDC93", "unit": "份", "free": true, "pill": "LOW SUGAR" }
+  ],
+
+  "fresh": [
+    { "k": "lime",   "zh": "冻青柠",   "en": "Frozen Lime",      "note": "提供明亮酸度",   "c": "#A8D84A" },
+    { "k": "berry",  "zh": "冻莓果",   "en": "Frozen Berries",   "note": "颜色好看，微酸", "c": "#D6446B" },
+    { "k": "mint",   "zh": "新鲜薄荷", "en": "Fresh Mint",       "note": "拍两下再放，更凉", "c": "#7BD389" },
+    { "k": "chunks", "zh": "菠萝果肉", "en": "Pineapple Chunks", "note": "增加咀嚼感",     "c": "#FFC14D" },
+    { "k": "pcw",    "zh": "椰子水",   "en": "Coconut Water",    "note": "天然清甜",       "c": "#EFE7CF" }
+  ],
+
+  "tops": [
+    { "k": "coco",  "zh": "椰奶",     "en": "Coconut Milk",  "note": "浓郁醇厚", "c": "#FFFBF4", "pill": "LACTOSE-FREE" },
+    { "k": "cream", "zh": "海盐奶盖", "en": "Sea Salt Cream", "note": "咸甜平衡", "c": "#F5EFE6" }
+  ],
+
+  "signatures": [
+    { "k": "peachy",  "zh": "蜜桃青柠气泡", "en": "Peach Lime Fizz",  "base": "sparkle", "syrups": { "peach": 2 },                  "fresh": ["lime", "mint"],   "top": null },
+    { "k": "berrydew","zh": "莓果激浪",     "en": "Berry Dew",        "base": "dew",     "syrups": { "lychee": 1 },                 "fresh": ["berry", "lime"],  "top": null },
+    { "k": "beach",   "zh": "沙滩椰椰",     "en": "Beach Coco",       "base": "sprite",  "syrups": { "coconut": 1, "peach": 1 },    "fresh": ["chunks", "pcw"],  "top": "coco" }
+  ]
+}

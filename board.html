@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>吧台看板 · Dirty Soda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+body{padding-bottom:40px}
+.board-wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.board-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:28px 0 18px}
+.board-top h1{font-size:clamp(30px,6vw,44px);margin:0}
+.board-top h1 span{display:inline;color:var(--punch);margin-left:10px}
+.board-top .spacer{flex:1}
+.live{font-family:var(--mono);font-size:11px;color:var(--ink-45);display:flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block;animation:blip 2s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+.mini-btn{font:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--ink-12);background:#fff;color:var(--ink);cursor:pointer}
+.mini-btn:hover{border-color:var(--ink)}
+
+.gate{max-width:380px;margin:16vh auto;background:var(--card);border:1px solid var(--ink-12);border-radius:20px;padding:26px}
+.gate h2{font-size:22px;margin-bottom:6px}
+.gate p{font-size:13px;color:var(--ink-70);margin:0 0 16px;line-height:1.5}
+.gate input{width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--ink-12);border-radius:11px;margin-bottom:10px}
+.gate input:focus{outline:none;border-color:var(--ink)}
+.gate button{width:100%;padding:12px;border:0;border-radius:11px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.gate .err{color:var(--punch);font-size:12.5px;font-family:var(--mono);min-height:16px;margin-top:9px}
+
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.col{background:rgba(255,255,255,.55);border:1px solid var(--ink-12);border-radius:18px;padding:13px;min-height:120px}
+.col-head{display:flex;align-items:center;gap:8px;margin-bottom:11px;padding:0 3px}
+.col-head b{font-family:var(--display);font-size:16px}
+.col-head em{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--ink-45)}
+.col-head .n{margin-left:auto;font-family:var(--mono);font-size:11px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px}
+.col[data-s="new"] .col-head .n{background:var(--punch)}
+.col[data-s="making"] .col-head .n{background:var(--blue)}
+.col[data-s="done"] .col-head .n{background:var(--ink-45)}
+.col-empty{font-family:var(--mono);font-size:11.5px;color:var(--ink-45);text-align:center;padding:22px 0}
+
+.card{background:var(--card);border:1px solid var(--ink-12);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.card.fresh-in{animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.card-top{display:flex;align-items:baseline;gap:8px}
+.card-who{font-family:var(--display);font-weight:800;font-size:16px}
+.card-time{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-45)}
+.card-drink{font-size:13.5px;font-weight:600;margin-top:4px}
+.card-en{font-family:var(--mono);font-size:10.5px;color:var(--ink-45);margin-top:1px}
+.card-sum{font-size:12.5px;color:var(--ink-70);margin-top:7px;line-height:1.45}
+.card-note{font-size:12.5px;margin-top:7px;background:var(--foam);border-radius:8px;padding:7px 9px;line-height:1.4}
+.card-menu{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;border:1px solid var(--ink-12);border-radius:999px;padding:1px 7px;margin-top:8px;color:var(--ink-45)}
+.card-steps{margin:9px 0 0;padding-left:0;list-style:none;counter-reset:s;display:none}
+.card-steps li{counter-increment:s;display:flex;gap:9px;font-size:12.5px;line-height:1.45;padding:5px 0;border-top:1px dashed var(--ink-12)}
+.card-steps li::before{content:counter(s);font-family:var(--mono);font-size:10px;color:var(--punch);padding-top:2px}
+.card[data-open="1"] .card-steps{display:block}
+.card-acts{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.act{font:inherit;font-size:12px;font-weight:600;padding:7px 11px;border-radius:9px;border:1px solid var(--ink-12);background:#fff;color:var(--ink);cursor:pointer}
+.act:hover{border-color:var(--ink)}
+.act.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.act.done{background:var(--mint);border-color:var(--mint)}
+.act.del{margin-left:auto;color:var(--punch);border-color:transparent}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <h2>吧台看板</h2>
+  <p>输入看板密码查看订单。</p>
+  <input id="pw" type="password" placeholder="密码" autocomplete="current-password">
+  <button id="gateGo">进入</button>
+  <div class="err" id="gateErr"></div>
+</div>
+
+<div class="board-wrap" id="board" hidden>
+  <div class="board-top">
+    <h1>ORDERS<span>看板</span></h1>
+    <div class="spacer"></div>
+    <div class="live"><i></i><span id="liveTxt">同步中…</span></div>
+    <button class="mini-btn" id="refresh">刷新</button>
+    <button class="mini-btn" id="clearDone">清掉已完成</button>
+    <button class="mini-btn" id="logout">退出</button>
+  </div>
+
+  <div class="cols">
+    <div class="col" data-s="new">
+      <div class="col-head"><b>新单</b><em>NEW</em><span class="n" data-n>0</span></div>
+      <div data-list></div>
+    </div>
+    <div class="col" data-s="making">
+      <div class="col-head"><b>制作中</b><em>MAKING</em><span class="n" data-n>0</span></div>
+      <div data-list></div>
+    </div>
+    <div class="col" data-s="done">
+      <div class="col-head"><b>完成</b><em>DONE</em><span class="n" data-n>0</span></div>
+      <div data-list></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let KEY = sessionStorage.getItem('ds.board') || localStorage.getItem('ds.board') || '';
+let seen = new Set();
+let timer;
+
+const api = (path, opts = {}) => fetch(path, {
+  ...opts,
+  headers: { 'Content-Type': 'application/json', 'X-Board-Key': KEY, ...(opts.headers || {}) }
+});
+
+/* ---------- 登录 ---------- */
+$('#gateGo').onclick = tryKey;
+$('#pw').onkeydown = e => { if (e.key === 'Enter') tryKey(); };
+async function tryKey() {
+  const v = $('#pw').value.trim();
+  if (!v) return;
+  $('#gateErr').textContent = '验证中…';
+  KEY = v;
+  const r = await api('/api/orders');
+  if (r.status === 401) { $('#gateErr').textContent = '密码不对'; KEY = ''; return; }
+  if (!r.ok) { $('#gateErr').textContent = '服务异常 (' + r.status + ')'; KEY = ''; return; }
+  localStorage.setItem('ds.board', KEY);
+  enter(await r.json());
+}
+if (KEY) {
+  api('/api/orders').then(async r => { if (r.ok) enter(await r.json()); });
+}
+function enter(data) {
+  $('#gate').hidden = true;
+  $('#board').hidden = false;
+  data.orders.forEach(o => seen.add(o.id));
+  paint(data.orders, true);
+  clearInterval(timer);
+  timer = setInterval(pull, 8000);
+}
+
+/* ---------- 拉取 ---------- */
+async function pull() {
+  if (document.hidden) return;
+  try {
+    const r = await api('/api/orders');
+    if (r.status === 401) return logout();
+    if (!r.ok) throw 0;
+    const { orders } = await r.json();
+    paint(orders);
+    $('#liveTxt').textContent = '已同步 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    $('#liveTxt').textContent = '连接失败，重试中';
+  }
+}
+$('#refresh').onclick = pull;
+$('#logout').onclick = logout;
+function logout() {
+  clearInterval(timer);
+  localStorage.removeItem('ds.board');
+  KEY = '';
+  $('#board').hidden = true;
+  $('#gate').hidden = false;
+  $('#pw').value = '';
+  $('#gateErr').textContent = '';
+}
+
+/* ---------- 渲染 ---------- */
+function ago(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return '刚刚';
+  if (m < 60) return m + ' 分钟前';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' 小时前';
+  return new Date(ts).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
+}
+
+function paint(orders, first = false) {
+  const open = new Set($$('.card[data-open="1"]').map(c => c.dataset.id));
+  const groups = { new: [], making: [], done: [] };
+  orders.forEach(o => (groups[o.status] || groups.new).push(o));
+
+  $$('.col').forEach(col => {
+    const s = col.dataset.s;
+    const list = $('[data-list]', col);
+    $('[data-n]', col).textContent = groups[s].length;
+    list.innerHTML = '';
+    if (!groups[s].length) {
+      list.innerHTML = '<div class="col-empty">暂无</div>';
+      return;
+    }
+    groups[s].forEach(o => list.appendChild(cardEl(o, open.has(o.id), first)));
+  });
+
+  if (!first) {
+    const fresh = orders.filter(o => o.status === 'new' && !seen.has(o.id));
+    if (fresh.length) {
+      toast(`新订单：${fresh[0].who} · ${fresh[0].name}`);
+      ding();
+    }
+  }
+  orders.forEach(o => seen.add(o.id));
+}
+
+function cardEl(o, isOpen, first) {
+  const el = document.createElement('div');
+  el.className = 'card' + (!first && !seen.has(o.id) ? ' fresh-in' : '');
+  el.dataset.id = o.id;
+  el.dataset.open = isOpen ? '1' : '0';
+  el.innerHTML = `
+    <div class="card-top">
+      <span class="card-who">${esc(o.who)}</span>
+      <span class="card-time">${ago(o.ts)} · #${esc(o.id)}</span>
+    </div>
+    <div class="card-drink">${esc(o.name)}</div>
+    <div class="card-en">${esc(o.nameEn || '')}</div>
+    <div class="card-sum">${esc(o.summary || '')}</div>
+    ${o.note ? `<div class="card-note">📝 ${esc(o.note)}</div>` : ''}
+    ${o.menuName ? `<span class="card-menu">${esc(o.menuName)}</span>` : ''}
+    <ol class="card-steps">${(o.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <div class="card-acts">
+      <button class="act" data-a="toggle">${isOpen ? '收起做法' : '看做法'}</button>
+      ${o.status === 'new'    ? '<button class="act go" data-a="making">开始制作</button>' : ''}
+      ${o.status === 'making' ? '<button class="act done" data-a="done">完成</button><button class="act" data-a="new">退回</button>' : ''}
+      ${o.status === 'done'   ? '<button class="act" data-a="making">重做</button>' : ''}
+      <button class="act del" data-a="del">删除</button>
+    </div>`;
+
+  el.onclick = async e => {
+    const b = e.target.closest('.act'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'toggle') {
+      const now = el.dataset.open === '1' ? '0' : '1';
+      el.dataset.open = now;
+      b.textContent = now === '1' ? '收起做法' : '看做法';
+      return;
+    }
+    if (a === 'del') {
+      if (!confirm(`删除 ${o.who} 的 ${o.name}？`)) return;
+      await api('/api/orders/' + o.id, { method: 'DELETE' });
+      return pull();
+    }
+    await api('/api/orders/' + o.id, { method: 'PATCH', body: JSON.stringify({ status: a }) });
+    pull();
+  };
+  return el;
+}
+
+$('#clearDone').onclick = async () => {
+  const ids = $$('.col[data-s="done"] .card').map(c => c.dataset.id);
+  if (!ids.length) return toast('没有已完成的单');
+  if (!confirm(`删除 ${ids.length} 条已完成订单？`)) return;
+  await Promise.all(ids.map(id => api('/api/orders/' + id, { method: 'DELETE' })));
+  pull();
+};
+
+/* ---------- 提示 ---------- */
+let tt;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.dataset.on = '1';
+  clearTimeout(tt); tt = setTimeout(() => el.dataset.on = '0', 3000);
+}
+function ding() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; o.type = 'sine';
+    g.gain.setValueAtTime(.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.25, ctx.currentTime + .02);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .5);
+    o.start(); o.stop(ctx.currentTime + .5);
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY) pull(); });
+</script>
+</body>
+</html>

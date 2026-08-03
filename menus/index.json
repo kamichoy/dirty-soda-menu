@@ -1,0 +1,7 @@
+{
+  "default": "classic",
+  "menus": [
+    { "id": "classic", "name": "经典版", "nameEn": "Classic", "file": "classic.json" },
+    { "id": "summer", "name": "夏日限定", "nameEn": "Summer Edition", "file": "summer.json" }
+  ]
+}
